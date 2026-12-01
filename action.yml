@@ -1,6 +1,7 @@
 name: BPFCompat eBPF Compatibility Gate
 author: Kernel Guard
 description: Validate eBPF .bpf.o artifacts across Linux kernel profiles and fail CI on compatibility regressions.
+
 inputs:
   suite:
     description: Optional suite YAML. When set, the action runs bpfcompat suite instead of single-artifact mode.
@@ -82,6 +83,7 @@ inputs:
     description: Path to bpfcompat binary. Relative paths are resolved from the caller repository root.
     required: false
     default: "./bin/bpfcompat"
+
 runs:
   using: composite
   steps:
@@ -107,7 +109,8 @@ runs:
       if: ${{ inputs.prebuilt != 'never' }}
       shell: bash
       env:
-        ACTION_REF: ${{ github.action_ref }}
+        # Mirror ref is not an upstream release; fetch upstream's release binaries.
+        ACTION_REF: 'v0.3.8-rc.2'
         GITHUB_API_TOKEN: ${{ github.token }}
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -214,6 +217,7 @@ runs:
         install -m 0755 "$tmp/bpfcompat-validator-static-linux-amd64" "$GITHUB_ACTION_PATH/validator/c-libbpf/bin/bpfcompat-validator"
         echo "resolved=true" >> "$GITHUB_OUTPUT"
         echo "Using prebuilt release binaries for ${ref}."
+
     - name: Build bpfcompat
       if: ${{ inputs.build == 'true' && steps.prebuilt.outputs.resolved != 'true' }}
       shell: bash
@@ -228,6 +232,7 @@ runs:
         make build
         make validator-static
         popd >/dev/null
+
     - name: Run bpfcompat
       shell: bash
       env:
@@ -485,6 +490,7 @@ runs:
 
         popd >/dev/null
         exit "$status"
+
 branding:
   icon: shield
   color: blue
